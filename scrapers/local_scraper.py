@@ -160,12 +160,17 @@ class LocalSiteScraper:
     # ── XpressJobs ────────────────────────────────────────────────────────────
 
     def _parse_xpressjobs(self, xml):
+        return self.parse_sitemap(xml, "XpressJobs", self.config["keywords"])
+
+    def parse_sitemap(self, xml, source, keywords):
         # The sitemap contains combined title/employer slugs, not full descriptions.
+        pattern = (r"https://xpress\.jobs/jobs/view/(\d+)/([a-zA-Z0-9-]+)" if source == "XpressJobs"
+                   else r"https://jobhub\.lk/en/Sri%20Lanka/job/(?:[\w%+-]+/)*(\d+)/([a-zA-Z0-9-]+)")
         cutoff = (datetime.now(timezone.utc) - timedelta(days=30)).date().isoformat()
         jobs = {}
         for entry in ElementTree.fromstring(xml).findall("{*}url"):
             link = entry.findtext("{*}loc", "").strip()
-            match = re.fullmatch(r"https://xpress\.jobs/jobs/view/(\d+)/([a-zA-Z0-9-]+)", link)
+            match = re.fullmatch(pattern, link)
             if not match:
                 continue
             modified = entry.findtext("{*}lastmod", "")
@@ -173,11 +178,11 @@ class LocalSiteScraper:
                 continue
             key, slug = match.groups()
             title = slug.replace("-", " ")
-            if not any(term in title.lower() for term in self.config["keywords"]):
+            if not any(term in title.lower() for term in keywords):
                 continue
-            jobs[key] = self._listing(title.title(), "Unknown", "Sri Lanka", link, "XpressJobs")
+            jobs[key] = self._listing(title.title(), "Unknown", "Sri Lanka", link, source)
         if not jobs:
-            log.warning("No recent matching XpressJobs sitemap entries")
+            log.warning("No recent matching %s sitemap entries", source)
         return list(jobs.values())
 
     def _listing(self, title, company, location, link, source, salary=None, employment=""):

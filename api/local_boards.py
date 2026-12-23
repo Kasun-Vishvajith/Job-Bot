@@ -6,8 +6,22 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 import yaml
+import requests
+from xml.etree import ElementTree
 
 from scrapers.local_scraper import LocalSiteScraper
+
+
+def jobhub_listings(scraper, keywords):
+    rows = scraper.jobhub()
+    if rows:
+        return rows
+    try:
+        response = requests.get("https://jobhub.lk/job-sitemap.xml", timeout=8)
+        response.raise_for_status()
+        return scraper.parse_sitemap(response.content, "JobHub.lk", keywords)
+    except (requests.RequestException, ElementTree.ParseError):
+        return []
 
 
 def snapshot():
@@ -17,7 +31,7 @@ def snapshot():
     with ThreadPoolExecutor(max_workers=2) as pool:
         tasks = {
             "XpressJobs": pool.submit(boards["xpressjobs"]._primary),
-            "JobHub.lk": pool.submit(boards["ijobs"].jobhub),
+            "JobHub.lk": pool.submit(jobhub_listings, boards["ijobs"], boards["xpressjobs"].config["keywords"]),
         }
         results = {name: task.result() for name, task in tasks.items()}
     return {"collected_at": datetime.now(timezone.utc).isoformat(), "boards": results}
