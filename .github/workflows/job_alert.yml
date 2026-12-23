@@ -4,17 +4,36 @@ on:
   schedule:
     # GitHub cron uses UTC. 03:00/15:00 UTC = 08:30/20:30 Sri Lanka (UTC+05:30).
     - cron: "0 3,15 * * *"
-  workflow_dispatch:          # Allow manual trigger from GitHub UI
+  workflow_dispatch:
+    inputs:
+      check_local_sources:
+        description: Test XpressJobs and iJobs with fallback without sending alerts
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: daily-job-alert
+  group: ${{ inputs.check_local_sources && 'local-source-check' || 'daily-job-alert' }}
   cancel-in-progress: true
 
 jobs:
+  check-local-sources:
+    if: inputs.check_local_sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests
+      - run: python -m tests_live_local
+
   scrape-and-notify:
+    if: ${{ !inputs.check_local_sources }}
     runs-on: ubuntu-latest
     # Public-repository standard runners do not consume private Actions minutes.
     timeout-minutes: 45

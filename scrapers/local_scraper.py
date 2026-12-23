@@ -17,7 +17,8 @@ BUG FIXES applied:
 import hashlib
 import logging
 import re
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+from xml.etree import ElementTree
 from typing import Optional
 from urllib.parse import urljoin
 
@@ -40,11 +41,22 @@ HEADERS = {
 
 class LocalSiteScraper:
     def __init__(self, config: dict):
+        self.config = config
         self.name = config["name"]
         self.url = config["url"]
         self.site_type = config.get("type", "generic")
 
     def scrape(self) -> list[dict]:
+        if self.site_type == "ijobs":
+            return self._ijobs_with_fallback()
+        if self.site_type == "xpressjobs":
+            try:
+                response = requests.get(self.url, timeout=25)
+                response.raise_for_status()
+                return self._parse_xpressjobs(response.content)
+            except (requests.RequestException, ElementTree.ParseError) as exc:
+                log.warning("XpressJobs sitemap unavailable: %s", exc)
+                return []
         try:
             resp = requests.get(self.url, headers=HEADERS, timeout=20)
             if resp.status_code == 404:
@@ -60,10 +72,6 @@ class LocalSiteScraper:
 
         if self.site_type == "topjobs":
             return self._parse_topjobs(soup)
-        elif self.site_type == "xpressjobs":
-            return self._parse_xpressjobs(soup)
-        elif self.site_type == "ijobs":
-            return self._parse_ijobs(soup)
         else:
             return self._parse_generic(soup)
 
@@ -138,59 +146,78 @@ class LocalSiteScraper:
 
     # ── XpressJobs ────────────────────────────────────────────────────────────
 
-    def _parse_xpressjobs(self, soup: BeautifulSoup) -> list[dict]:
-        jobs = []
+    def _parse_xpressjobs(self, xml):
+        # The sitemap contains combined title/employer slugs, not full descriptions.
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=30)).date().isoformat()
+        jobs = {}
+        for entry in ElementTree.fromstring(xml).findall("{*}url"):
+            link = entry.findtext("{*}loc", "").strip()
+            match = re.fullmatch(r"https://xpress\.jobs/jobs/view/(\d+)/([a-zA-Z0-9-]+)", link)
+            if not match:
+                continue
+            modified = entry.findtext("{*}lastmod", "")
+            if modified and modified[:10] < cutoff:
+                continue
+            key, slug = match.groups()
+            title = slug.replace("-", " ")
+            if not any(term in title.lower() for term in self.config["keywords"]):
+                continue
+            jobs[key] = self._listing(title.title(), "Unknown", "Sri Lanka", link, "XpressJobs")
+        if not jobs:
+            log.warning("No recent matching XpressJobs sitemap entries")
+        return list(jobs.values())
 
-        # Try multiple possible card selectors (site may have changed)
-        cards = (
-            soup.select("article.job-item")
-            or soup.select("div.job-listing-item")
-            or soup.select("li.job-item")
-            or soup.select("div[class*='job-card']")
-            or soup.select("div[class*='job-item']")
-        )
+    def _listing(self, title, company, location, link, source, salary=None, employment=""):
+        return dict(id=self._make_id(title, company, link), title=title, company=company,
+                    location=location, link=link, source=source, salary=salary,
+                    employment_type=employment, posted="", scraped_at=datetime.now(timezone.utc).isoformat(),
+                    work_type=self._detect_work_type(title + " " + location))
 
-        if not cards:
-            log.debug("  [XpressJobs] No job cards found — trying link-based fallback")
-            return self._fallback_link_parse(soup, "https://xpress.jobs", "XpressJobs")
-
-        for card in cards:
+    def _ijobs_with_fallback(self):
+        jobs = {}
+        urls = [self.url] + [self.url.partition("?")[0] + "?Keyword=" + q
+                            for q in self.config.get("additional_queries", [])]
+        for url in urls:
             try:
-                title_el = card.select_one("h2 a, h3 a, .job-title a, a.job-link, a[href*='/job/']")
-                company_el = card.select_one(".company, .employer-name, [class*='company']")
-                location_el = card.select_one(".location, .job-location, [class*='location']")
-                salary_el = card.select_one(".salary, .remuneration, [class*='salary']")
+                response = requests.get(url, headers=HEADERS, timeout=10)
+                response.raise_for_status()
+                for job in self._parse_ijobs(BeautifulSoup(response.content, "html.parser")):
+                    jobs[job["link"]] = job
+            except requests.RequestException as exc:
+                log.warning("iJobs unavailable (%s), skipping further queries", type(exc).__name__)
+                break
+        fallback = self.config.get("fallback_url")
+        if jobs or not fallback:
+            return list(jobs.values())
+        log.info("No iJobs results, checking JobHub.lk IT vacancies")
+        for page in range(1, 4):
+            try:
+                response = requests.get(fallback, params={"page": page}, timeout=15)
+                response.raise_for_status()
+            except requests.RequestException as exc:
+                log.warning("JobHub.lk page %d failed: %s", page, exc)
+                break
+            soup = BeautifulSoup(response.content, "html.parser")
+            for job in self._parse_jobhub(soup):
+                jobs[job["link"]] = job
+            if not soup.select_one(f'a[href$="page={page+1}"]'):
+                break
+        log.info("JobHub.lk returned %d vacancies", len(jobs))
+        return list(jobs.values())
 
-                if not title_el:
-                    continue
-
-                title = title_el.get_text(strip=True)
-                company = company_el.get_text(strip=True) if company_el else "Unknown"
-                location = location_el.get_text(strip=True) if location_el else "Sri Lanka"
-                salary = salary_el.get_text(strip=True) if salary_el else None
-                link = title_el.get("href", "")
-                if link and not link.startswith("http"):
-                    link = urljoin("https://xpress.jobs", link)
-
-                jobs.append({
-                    "id": self._make_id(title, company, link),
-                    "title": title,
-                    "company": company,
-                    "location": location,
-                    "link": link,
-                    "salary": salary or advertised_pay(card.get_text(" ", strip=True)),
-                    "work_type": self._detect_work_type(title + " " + location),
-                    "source": "XpressJobs",
-                    "posted": "",
-                    "scraped_at": datetime.utcnow().isoformat(),
-                })
-            except Exception as e:
-                log.debug("  [XpressJobs] Card parse error: %s", e)
-
-        log.debug("  [XpressJobs] Parsed %d listings", len(jobs))
-        return jobs
-
-    # ── iJobs LK (new) ────────────────────────────────────────────────────────
+    def _parse_jobhub(self, soup):
+        for card in soup.select('a.job-listing[href^="/en/Sri%20Lanka/job/"]'):
+            title = card.select_one(".job-listing-title")
+            company = card.select_one(".job-listing-company")
+            fields = [li.get_text(" ", strip=True) for li in card.select(".job-listing-footer li")]
+            if not title or not company or len(fields) < 2:
+                continue
+            link = urljoin("https://jobhub.lk", card["href"])
+            province = card["href"].split("/")[4].replace("%20", " ")
+            location = fields[0] + (", Sri Lanka" if province.endswith(" Province") else "")
+            salary = fields[2] if len(fields) > 2 and re.search(r"\d", fields[2]) else None
+            yield self._listing(title.get_text(strip=True), company.get_text(strip=True),
+                                location, link, "JobHub.lk", salary, fields[1])
 
     def _parse_ijobs(self, soup: BeautifulSoup) -> list[dict]:
         """

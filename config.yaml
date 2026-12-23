@@ -437,46 +437,18 @@ job_sites:
         type: "topjobs"
         enabled: true
 
-      - name: "XpressJobs - Data Science"
-        url: "https://xpress.jobs/search-jobs/data+science"
-        type: "xpressjobs"
+      - name: XpressJobs
+        url: https://xpress.jobs/sitemap.xml
+        type: xpressjobs
         enabled: true
+        keywords: [data science, data scientist, data analyst, data analytics, data engineer, machine learning, ai engineer, artificial intelligence, devops, cloud engineer, automation engineer, mlops, business intelligence, platform engineer]
 
-      - name: "XpressJobs - Data Analyst"
-        url: "https://xpress.jobs/search-jobs/data+analyst"
-        type: "xpressjobs"
+      - name: iJobs LK
+        type: ijobs
         enabled: true
-
-      - name: "XpressJobs - Machine Learning"
-        url: "https://xpress.jobs/search-jobs/machine+learning"
-        type: "xpressjobs"
-        enabled: true
-
-      - name: "XpressJobs - Junior Data"
-        url: "https://xpressjobs.lk/jobs/?q=junior+data+analyst&cat=all"
-        type: "xpressjobs"
-        enabled: true
-
-      - name: "XpressJobs - AI"
-        url: "https://xpress.jobs/search-jobs/AI+engineer"
-        type: "xpressjobs"
-        enabled: true
-
-      # iJobs.lk — popular Sri Lanka job board
-      - name: "iJobs LK - Data Science"
         url: "https://www.ijobs.lk/SearchJobs?Keyword=data+science"
-        type: "ijobs"
-        enabled: true
-
-      - name: "iJobs LK - Data Analyst"
-        url: "https://www.ijobs.lk/SearchJobs?Keyword=data+analyst"
-        type: "ijobs"
-        enabled: true
-
-      - name: "iJobs LK - Machine Learning"
-        url: "https://www.ijobs.lk/SearchJobs?Keyword=machine+learning"
-        type: "ijobs"
-        enabled: true
+        additional_queries: [data+analyst, machine+learning]
+        fallback_url: "https://jobhub.lk/en/Sri%20Lanka/search?category=IT+-+Software+%2F+DB+%2F+QA+%2F+Web+%2F+Graphics+%2F+GIS"
 
   # ── Company Career Pages ─────────────────────────────────────────────────────
   company_pages:
