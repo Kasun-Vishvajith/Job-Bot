@@ -27,6 +27,7 @@ import yaml
 from scrapers.linkedin_scraper import LinkedInScraper
 from scrapers.indeed_scraper import IndeedScraper
 from scrapers.local_scraper import LocalSiteScraper
+from scrapers.board_snapshot import workflow_boards
 from scrapers.company_scraper import CompanyScraper
 from scrapers.remote_scraper import RemoteJobBoardScraper
 from scrapers.glassdoor_scraper import GlassdoorScraper
@@ -138,12 +139,13 @@ def run():
     # ── Local Sri Lanka Sites ─────────────────────────────────────────────────
     if job_sites.get("local_sites", {}).get("enabled"):
         log.info("[5/6] Scraping local Sri Lanka sites...")
+        boards = workflow_boards(job_sites["local_sites"]["sites"]) if os.getenv("USE_BOARD_SNAPSHOT") == "1" else {}
         for site_cfg in job_sites["local_sites"].get("sites", []):
             # BUG FIX: TopJobs entry had no 'enabled' key; default to True
             if not site_cfg.get("enabled", True):
                 log.info("  %s: disabled (skipping)", site_cfg["name"])
                 continue
-            scraper = LocalSiteScraper(site_cfg)
+            scraper = LocalSiteScraper(site_cfg, boards)
             jobs = _scrape_timed(site_cfg["name"], scraper.scrape)
             existing_links = {j["link"] for j in all_jobs if j.get("link")}
             jobs = [j for j in jobs if j.get("link") not in existing_links]

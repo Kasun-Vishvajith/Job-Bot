@@ -40,7 +40,8 @@ HEADERS = {
 
 
 class LocalSiteScraper:
-    def __init__(self, config: dict):
+    def __init__(self, config: dict, boards=None):
+        self.boards = boards or {}
         self.config = config
         self.name = config["name"]
         self.url = config["url"]
@@ -63,6 +64,8 @@ class LocalSiteScraper:
         if self.site_type == "ijobs":
             return self._ijobs_with_fallback()
         if self.site_type == "xpressjobs":
+            if self.boards.get("XpressJobs"):
+                return self.boards["XpressJobs"]
             try:
                 response = requests.get(self.url, timeout=25)
                 response.raise_for_status()
@@ -204,6 +207,8 @@ class LocalSiteScraper:
             except requests.RequestException as exc:
                 log.warning("iJobs unavailable (%s), skipping further queries", type(exc).__name__)
                 break
+        if self.boards.get("JobHub.lk"):
+            jobs.update({j["link"]: j for j in self.boards["JobHub.lk"]})
         if jobs or not self.config.get("fallback_url"):
             return list(jobs.values())
         log.info("No iJobs results, checking JobHub.lk IT vacancies")

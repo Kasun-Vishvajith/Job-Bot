@@ -21,7 +21,7 @@ concurrency:
 jobs:
   check-local-sources:
     if: inputs.check_local_sources
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -55,6 +55,7 @@ jobs:
 
       - name: Run Job Alert Bot
         env:
+          USE_BOARD_SNAPSHOT: "1"
           GMAIL_SENDER: ${{ secrets.GMAIL_SENDER }}
           GMAIL_RECIPIENT: ${{ secrets.GMAIL_RECIPIENT }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
