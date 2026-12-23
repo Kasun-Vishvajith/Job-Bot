@@ -31,3 +31,25 @@ class LocalSources(unittest.TestCase):
         self.assertEqual(jobs[0]["source"], "JobHub.lk")
         self.assertEqual(jobs[0]["salary"], "Rs 120,000")
         self.assertEqual(jobs[0]["location"], "Colombo, Sri Lanka")
+
+    def test_snapshot_excludes_stale_and_wrong_source(self):
+        from datetime import datetime, timezone
+        from scrapers.board_snapshot import parse_snapshot
+        job = dict(id="1", title="Data Analyst", company="Example", location="Colombo",
+                   link="https://xpress.jobs/jobs/view/1/analyst", source="XpressJobs")
+        payload = dict(collected_at=datetime.now(timezone.utc).isoformat(),
+                       boards={"XpressJobs": [job, dict(job, source="ITPro.lk"),
+                                               dict(job, link="https://example.org/")]})
+        self.assertEqual(parse_snapshot(payload)["XpressJobs"], [job])
+        payload["collected_at"] = "2020-01-01T00:00:00+00:00"
+        with self.assertRaises(ValueError):
+            parse_snapshot(payload)
+
+    def test_jobhub_sitemap_scope(self):
+        scraper = LocalSiteScraper(dict(name="JobHub", url=""))
+        xml = """<urlset>
+        <url><loc>https://jobhub.lk/en/Sri%20Lanka/job/Western%20Province/Colombo/1/data-analyst-bank</loc></url>
+        <url><loc>https://jobhub.lk/en/Maldives/job/2/data-analyst-bank</loc></url>
+        </urlset>"""
+        rows = scraper.parse_sitemap(xml, "JobHub.lk", ["data analyst"])
+        self.assertEqual([j["source"] for j in rows], ["JobHub.lk"])
