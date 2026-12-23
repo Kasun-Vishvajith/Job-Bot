@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       check_local_sources:
-        description: Test XpressJobs and iJobs with fallback without sending alerts
+        description: Verify direct XpressJobs and JobHub listings without sending alerts
         type: boolean
         default: false
 
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   check-local-sources:
     if: inputs.check_local_sources
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6

@@ -199,10 +199,14 @@ class LocalSiteScraper:
             except requests.RequestException as exc:
                 log.warning("iJobs unavailable (%s), skipping further queries", type(exc).__name__)
                 break
-        fallback = self.config.get("fallback_url")
-        if jobs or not fallback:
+        if jobs or not self.config.get("fallback_url"):
             return list(jobs.values())
         log.info("No iJobs results, checking JobHub.lk IT vacancies")
+        return self.jobhub()
+
+    def jobhub(self):
+        jobs = {}
+        fallback = self.config["fallback_url"]
         for page in range(1, 4):
             try:
                 response = requests.get(fallback, params={"page": page}, timeout=15)
