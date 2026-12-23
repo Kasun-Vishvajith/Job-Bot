@@ -16,7 +16,8 @@ Jobs and the skill roadmap are integrated into `index.html` as one single-page i
 - Broad remote feeds: Remotive, Arbeitnow, RemoteOK, Jobicy, Himalayas, and We Work Remotely RSS
 - XpressJobs uses the public sitemap. Titles include the employer slug, and the sitemap does not provide separate company, salary or posting date fields. Entries last modified over 30 days ago are skipped.
 - iJobs.lk is retried each run. If unavailable or empty, the collector checks up to three pages of JobHub.lk IT vacancies under their own source name. TopJobs remains enabled.
-- To check these two collection paths without sending alerts or updating the database, select the local source check when manually dispatching Job Alert Bot. Scheduled runs always use the full collector.
+- GitHub-hosted runners can receive HTTP 403 from both XpressJobs and JobHub. If either collection path returns nothing, it uses separate ITPro.lk regional feeds. The collector skips links already collected from other feeds. These are alternative listings, not copies of the blocked boards.
+- To check these two collection paths without sending alerts or updating the database, select the local source check when manually dispatching Job Alert Bot. The check reports actual sources and can pass with fallback listings. Scheduled runs always use the full collector.
 - Public ATS feeds: selected Greenhouse, Lever, and Ashby employers, including AI, data, remote-first, mobility, and automotive companies
 - Direct employer pages: WSO2, IFS, Sysco LABS, 99x, Rootcode, LSEG, and Virtusa
 - Secondary discovery pages include Wellfound, YC Jobs, Working Nomads, Real Work From Anywhere, Remote.com, DataScienceJobs, AIJobs, Jobspresso, Arc, Turing, and Toptal

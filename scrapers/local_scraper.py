@@ -47,6 +47,19 @@ class LocalSiteScraper:
         self.site_type = config.get("type", "generic")
 
     def scrape(self) -> list[dict]:
+        jobs = self._primary()
+        regions = self.config.get("backup_regions")
+        if jobs or not regions:
+            return jobs
+        from scrapers.remote_scraper import RemoteJobBoardScraper
+
+        log.warning("%s unavailable or empty, using ITPro.lk regional feeds", self.name)
+        source = dict(name="ITPro.lk", type="rss", default_location="Sri Lanka",
+                      default_company="ITPro.lk Employer", employment_type="",
+                      feeds=[f"https://itpro.lk/rss/location-{region}/" for region in regions])
+        return RemoteJobBoardScraper({"sources": [source], "max_results_per_source": 150}).scrape()
+
+    def _primary(self) -> list[dict]:
         if self.site_type == "ijobs":
             return self._ijobs_with_fallback()
         if self.site_type == "xpressjobs":

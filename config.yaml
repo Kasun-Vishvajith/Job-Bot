@@ -440,11 +440,13 @@ job_sites:
       - name: XpressJobs
         url: https://xpress.jobs/sitemap.xml
         type: xpressjobs
+        backup_regions: [colombo, gampaha, kandy, galle]
         enabled: true
         keywords: [data science, data scientist, data analyst, data analytics, data engineer, machine learning, ai engineer, artificial intelligence, devops, cloud engineer, automation engineer, mlops, business intelligence, platform engineer]
 
       - name: iJobs LK
         type: ijobs
+        backup_regions: [jaffna, kurunegala, matara, kalutara, batticaloa]
         enabled: true
         url: "https://www.ijobs.lk/SearchJobs?Keyword=data+science"
         additional_queries: [data+analyst, machine+learning]

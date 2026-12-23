@@ -145,9 +145,11 @@ def run():
                 continue
             scraper = LocalSiteScraper(site_cfg)
             jobs = _scrape_timed(site_cfg["name"], scraper.scrape)
+            existing_links = {j["link"] for j in all_jobs if j.get("link")}
+            jobs = [j for j in jobs if j.get("link") not in existing_links]
             if jobs:
                 log.info("  %s sample: '%s' @ %s",
-                         site_cfg["name"], jobs[0].get("title"), jobs[0].get("company"))
+                         jobs[0].get("source", site_cfg["name"]), jobs[0].get("title"), jobs[0].get("company"))
             all_jobs.extend(jobs)
 
     # ── Company Career Pages ──────────────────────────────────────────────────
