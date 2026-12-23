@@ -455,6 +455,10 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
       </div>
     </div>
 
+    <a id="recentJob" hidden target="_blank" rel="noopener noreferrer">
+      <strong><span aria-hidden="true">&#128338;</span> Last seen</strong>
+      <span id="recentTitle"></span><span aria-hidden="true">&nearr;</span>
+    </a>
     <section id="jobsRoot" aria-live="polite"></section>
   </main>
 
@@ -677,6 +681,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
     jobs.sort((a, b) => b.seen_at.localeCompare(a.seen_at));
     state.latestSeenAt = jobs[0]?.seen_at || "";
     state.allJobs = jobs;
+    updateRecentJob();
     hydrateSourceFilters();
     updateBadges();
     render();
@@ -1067,6 +1072,36 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
     }, 250);
   }
 
+  const categoryIcons = {
+    "AI / ML": "&#129302;", "Data Analyst": "&#128202;", "Data Science": "&#129516;",
+    Analytics: "&#128200;", Software: "&#128187;", Internship: "&#127891;",
+    Research: "&#128300;", General: "&#128188;"
+  };
+
+  function locationBadge(location) {
+    const local = /\b(sri\s*lanka|lk|colombo|kandy|galle|jaffna|gampaha|negombo|matara|kurunegala|batticaloa)\b/i;
+    const worldwide = /\b(worldwide|world wide|anywhere|global|all countries)\b/i;
+    // A remote job may still be restricted to one country.
+    const type = worldwide.test(location) ? 'world' : local.test(location) ? 'local' : 'region';
+    const icon = {local:'&#128205;', world:'&#127760;', region:'&#129517;'}[type];
+    return `<span class="geo geo-${type}"><span aria-hidden="true">${icon}</span>${escHtml(location || 'Location not specified')}</span>`;
+  }
+
+  function sourceBadge(source) {
+    const tone = ({'xpressjobs':'coral', 'jobhub.lk':'indigo', 'itpro.lk':'cyan',
+                   'linkedin':'blue', 'smartrecruiters sri lanka':'amber'})[source.toLowerCase()] || 'neutral';
+    return `<span class="source-tag source-${tone}">${escHtml(source)}</span>`;
+  }
+
+  function updateRecentJob() {
+    const recent = document.getElementById('recentJob');
+    const job = state.allJobs.find(item => item.id === state.lastViewedId);
+    recent.hidden = !job;
+    if (!job) return;
+    recent.href = jobUrl(job);
+    document.getElementById('recentTitle').textContent = job.title;
+  }
+
   function renderCard(job, i) {
     const picked = isPicked(job.id);
     const rating = getRating(job.id);
@@ -1097,7 +1132,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
         <div class="card-body">
           <div class="card-top-row">
             <div class="card-title-block">
-              <div class="card-kicker"><span class="cat-tag ${cc}">${escHtml(job.category)}</span>${isNew ? '<span class="new-label">New</span>' : ''}${isLastViewed ? '<span class="seen-label last">Last seen</span>' : isViewed ? '<span class="seen-label">Viewed</span>' : ''}</div>
+              <div class="card-kicker"><span class="cat-tag ${cc}"><span aria-hidden="true">${categoryIcons[job.category] || categoryIcons.General}</span> ${escHtml(job.category)}</span>${isNew ? '<span class="new-label">New</span>' : ''}${isLastViewed ? '<span class="seen-label last">Last seen</span>' : isViewed ? '<span class="seen-label">Viewed</span>' : ''}</div>
               <div class="job-title">
                 <a href="${escHtml(url)}" target="_blank" rel="noreferrer" data-action="open-link">${escHtml(job.title || 'Untitled')}</a>
               </div>
@@ -1107,13 +1142,13 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
           </div>
 
           <div class="location-block">
-            <div class="location-line"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>${escHtml(job.location || 'Location not specified')}</span></div>
+            ${locationBadge(job.location)}
             ${job.work_type ? `<span class="work-badge ${remote ? 'remote' : ''}">${escHtml(workType)}</span>` : ''}
           </div>
           <dl class="job-details">
             <div class="detail salary-detail ${job.salary ? "listed" : ""}"><dt>Salary</dt><dd>${escHtml(job.salary || 'Not disclosed')}</dd></div>
             ${job.employment_type ? `<div class="detail"><dt>Employment</dt><dd>${escHtml(job.employment_type || 'Not specified')}</dd></div>` : ''}
-            <div class="detail"><dt>Source</dt><dd>${escHtml(job.source)}</dd></div>
+            <div class="detail"><dt>Source</dt><dd>${sourceBadge(job.source)}</dd></div>
             <div class="detail"><dt>${publicBoard ? 'Checked' : 'Added'}</dt><dd>${escHtml(formatDateShort(job.seen_at) || 'Not specified')}</dd></div>
             ${job.application_deadline ? `<div class="detail"><dt>Deadline</dt><dd>${escHtml(job.application_deadline || 'Not specified')}</dd></div>` : ''}
           </dl>
@@ -1229,6 +1264,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
       }
       state.lastViewedId = id;
       saveChoices();
+      updateRecentJob();
       // Update this card's ribbon immediately (no full re-render needed)
       card.classList.remove('viewed-card');
       card.classList.add('last-viewed-card');

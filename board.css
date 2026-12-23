@@ -80,3 +80,59 @@
   .public-board .page-sub a {display:block;margin:5px 0 0}
   .public-board #mImportNewJob {flex-basis:100%}
 }
+
+/* Location, source and reading history each have a distinct visual cue. */
+:root {
+  --history:#6339b7; --history-bg:#f0eaff; --history-line:#b29aef;
+  --local:#076849; --local-bg:#d9f6e9;
+  --world:#1355aa; --world-bg:#deedff;
+  --region:#87500a; --region-bg:#fff1cf;
+}
+:root.dark-theme {
+  --history:#d4bbff; --history-bg:#392d54; --history-line:#9173d2;
+  --local:#8fe8bd; --local-bg:#143f35;
+  --world:#a5d2ff; --world-bg:#193c62;
+  --region:#ffd389; --region-bg:#483820;
+}
+.geo,.source-tag,.seen-label {
+  display:inline-flex; align-items:center; gap:6px; max-width:100%;
+  font-size:.8rem; line-height:1.45; font-weight:600; border-radius:7px;
+  padding:4px 9px; overflow-wrap:anywhere;
+}
+.geo-local {color:var(--local);background:var(--local-bg)}
+.geo-world {color:var(--world);background:var(--world-bg)}
+.geo-region {color:var(--region);background:var(--region-bg)}
+.location-block .work-badge {align-self:center}
+.source-tag {padding:2px 8px;color:var(--ink-2);background:var(--surface-2)}
+.source-tag::before {content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,var(--ink-3));flex:none}
+.source-coral {--dot:#f45e42;color:#a23620;background:#ffebe4}
+.source-indigo {--dot:#7764eb;color:#4a36ab;background:#ece9ff}
+.source-cyan {--dot:#009caa;color:#006875;background:#d6f5f6}
+.source-blue {--dot:#378cf8;color:var(--world);background:var(--world-bg)}
+.source-amber {--dot:#e19116;color:var(--region);background:var(--region-bg)}
+.dark-theme .source-coral {color:#ffbcac;background:#4d312e}
+.dark-theme .source-indigo {color:#c6bcff;background:#353359}
+.dark-theme .source-cyan {color:#98ebef;background:#163f47}
+.cat-tag {font-size:.84rem;display:inline-flex;align-items:center;gap:7px;color:var(--ink-2)}
+.cat-tag span,.geo span {font-size:1rem;line-height:1.25}
+.new-label {background:var(--local-bg);color:var(--local)}
+#recentJob:not([hidden]) {
+  display:flex;align-items:center;gap:14px;padding:12px 16px;margin:0 0 18px;
+  background:var(--history-bg);color:var(--history);border:1px solid var(--history-line);
+  border-radius:12px;font-size:.9rem;
+}
+#recentJob strong {display:flex;align-items:center;gap:7px;white-space:nowrap}
+#recentTitle {color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#recentJob:hover #recentTitle {text-decoration:underline;text-underline-offset:3px}
+#recentJob>span:last-child {font-size:1.12rem}
+.card.last-viewed-card {border-color:var(--history-line);box-shadow:inset 0 0 0 1px var(--history-line)}
+.last-viewed-card .card-body {background:linear-gradient(var(--history-bg),transparent 110px)}
+.seen-label {color:var(--ink-2);background:var(--surface-2);font-size:.75rem;padding:3px 8px}
+.seen-label::before {content:"\2713";font-weight:700}
+.seen-label.last {color:#fff;background:#7144c3}
+.seen-label.last::before {content:"\21BA";font-size:1rem;line-height:1}
+@media(max-width:600px) {
+  #recentJob:not([hidden]) {display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:10px 13px}
+  #recentTitle {grid-row:2;white-space:normal;overflow-wrap:anywhere}
+  #recentJob>span:last-child {grid-column:2;grid-row:1/3}
+}
