@@ -102,13 +102,8 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
 .card:hover { border-color:var(--rim-strong); box-shadow:var(--sh); }
 .card.picked-card { border-color:var(--blue); }
 .card.card-archiving { opacity:0; transform:scale(.97); pointer-events:none; }
-.card-media { position:relative; height:124px; flex-shrink:0; overflow:hidden; background-color:#101b42; background-image:url("assets/job-card-visuals.png"); background-repeat:no-repeat; background-size:200% auto; background-position:0 0; }
-.card-media::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 42%,rgba(10,15,34,.28)); pointer-events:none; }
-.card-media.cat-ds,.card-media.cat-da,.card-media.cat-an { background-position:100% 0; }
-.card-media.cat-sw,.card-media.cat-in { background-position:0 100%; }
-.card-media.cat-re,.card-media.cat-ge { background-position:100% 100%; }
-.seen-label { position:absolute; z-index:2; top:14px; right:14px; display:inline-flex; align-items:center; min-height:30px; padding:6px 11px; border:1px solid rgba(255,255,255,.48); border-radius:100px; background:rgba(20,24,38,.78); backdrop-filter:blur(12px); color:#fff; box-shadow:0 4px 18px rgba(0,0,0,.2); font-size:.6875rem; font-weight:750; letter-spacing:.055em; text-transform:uppercase; }
-.seen-label.last { background:rgba(92,50,160,.9); }
+ .seen-label { color:var(--ink-3); font-size:.78rem; }
+.seen-label.last { color:var(--blue); }
 .card-body { padding:26px 26px 18px; display:flex; flex-direction:column; gap:18px; flex:1; }
 .card-top-row { display:flex; gap:12px; align-items:flex-start; }
 .card-title-block { flex:1; min-width:0; }
@@ -175,7 +170,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
  .main { grid-column:1; padding:28px 20px 80px; } .result-bar { flex-direction:column; align-items:flex-start; gap:14px; } .result-actions { width:100%; } .result-actions .topbar-btn { flex:1 1 calc(50% - 8px); min-height:44px; }
  .action-btn,.star-btn { min-height:44px; } .star-btn { width:36px; }
 }
-@media(max-width:500px) { .main { padding:24px 16px 76px; } .grid { grid-template-columns:minmax(0,1fr); gap:16px; } .card-media { height:108px; } .card-body { padding:22px 20px 14px; } .card-footer { padding:0 20px 20px; } .modal-overlay { padding:12px; align-items:flex-end; } .modal-box { border-radius:24px; max-height:90dvh; transform:translateY(100%); } .modal-overlay.open .modal-box { transform:translateY(0); } .modal-head { padding:24px 20px 18px; } .modal-body { padding:0 20px 20px; } .modal-footer { padding:0 20px 24px; } .modal-textarea,#search { font-size:1rem; } }
+@media(max-width:500px) { .main { padding:24px 16px 76px; } .grid { grid-template-columns:minmax(0,1fr); gap:16px; } .card-body { padding:22px 20px 14px; } .card-footer { padding:0 20px 20px; } .modal-overlay { padding:12px; align-items:flex-end; } .modal-box { border-radius:24px; max-height:90dvh; transform:translateY(100%); } .modal-overlay.open .modal-box { transform:translateY(0); } .modal-head { padding:24px 20px 18px; } .modal-body { padding:0 20px 20px; } .modal-footer { padding:0 20px 24px; } .modal-textarea,#search { font-size:1rem; } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } button:active,.open-btn:active,.star-btn:active { transform:none; } .card.card-archiving { transform:none; } .modal-overlay { transition:opacity .12s linear!important; } .modal-box,.modal-overlay .modal-box { transform:none!important; transition:opacity .12s linear!important; } }
 @media(prefers-reduced-transparency:reduce) { .sidebar,.topbar,.to-top { background:var(--surface-0); backdrop-filter:none; } .modal-overlay { backdrop-filter:none; } }
 @media(prefers-contrast:more) { :root { --rim:var(--ink-3); --rim-strong:var(--ink-2); } .sidebar,.topbar,.to-top { background:var(--surface-0); backdrop-filter:none; } }
@@ -249,6 +244,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
 @media(prefers-contrast:more) { .skill-check { border:2px solid var(--ink); } }
 
   </style>
+  <link rel="stylesheet" href="./board.css">
 </head>
 <body>
 
@@ -258,7 +254,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="14" rx="4"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12c5 3 13 3 18 0M12 12v4"/></svg></div><div class="brand-label">Early-Career Job Bot</div>
-      <div class="brand-sub">Private opportunity desk</div>
+      <div class="brand-sub">Personal dashboard</div>
     </div>
 
     <nav class="nav-section">
@@ -436,8 +432,8 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
   <!-- ═══ MAIN ═══ -->
   <main class="main" id="jobsView">
     <div class="page-head">
-      <div class="page-eyebrow">Your next chapter</div><h1 class="page-title">Opportunity portfolio</h1>
-      <p class="page-sub">Focused early-career roles across data, software and intelligent systems.</p>
+      <h1 class="page-title">Job board</h1>
+      <p class="page-sub">Early-career jobs in Sri Lanka and remote roles worldwide.</p>
     </div>
 
     <div id="fileFallback" class="file-fallback">
@@ -686,8 +682,30 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
     render();
   }
 
+  const publicBoard = location.hostname === "job-bot-fmiv.vercel.app";
+  if (publicBoard) {
+    document.body.classList.add("public-board");
+    document.querySelector(".sidebar-stats .stat-label").textContent = "Listings";
+    document.querySelectorAll('option[value="new"]').forEach(option => option.hidden = true);
+  }
+
   async function loadJobs() {
     try {
+      if (publicBoard) {
+        document.querySelector(".brand-sub").textContent = "Public listings";
+        document.querySelector("#jobsView .page-sub").innerHTML =
+          'Public listings in Sri Lanka <a href="https://job-bot-kasun-vishvajiths-projects.vercel.app/">Sign in for personal matches &rarr;</a>';
+        const response = await fetch("/api/local_boards");
+        if (!response.ok) throw new Error("Public listings unavailable");
+        const snapshot = await response.json();
+        const jobs = Object.values(snapshot.boards).flat().map(job => [job.id, {
+          ...job, seen_at: snapshot.collected_at,
+          company: job.company === "Unknown" ? "" : job.company,
+          work_type: job.company === "Unknown" && job.work_type === "On-site" ? "" : job.work_type
+        }]);
+        parseJobs({seen_jobs: Object.fromEntries(jobs)});
+        return;
+      }
       const r = await fetch("/api/jobs", { cache: "no-store", credentials: "same-origin" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       parseJobs(await r.json());
@@ -695,6 +713,10 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
       const customRaw = JSON.parse(localStorage.getItem('kasun-custom-jobs') || '{}');
       if (Object.keys(customRaw).length > 0) {
         parseJobs({ seen_jobs: {} });
+      }
+      if (publicBoard) {
+        document.getElementById("resultInfo").textContent = "Public listings are temporarily unavailable. Refresh to retry.";
+        return;
       }
       document.getElementById("fileFallback").style.display = "block";
       document.getElementById("resultInfo").textContent = "Private job data could not be loaded. You may import a local export below.";
@@ -842,7 +864,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
     const totalCount = state.activeTab === "archived" 
       ? state.allJobs.filter(j => isArchived(j.id)).length 
       : activeJobs.length;
-    document.getElementById("resultInfo").textContent = `${visible} of ${totalCount} jobs · Latest: ${formatDate(state.latestSeenAt)}`;
+    document.getElementById("resultInfo").textContent = `${visible} of ${totalCount} jobs · ${publicBoard ? 'Checked' : 'Latest'}: ${formatDate(state.latestSeenAt)}`;
     updateBadges();
   }
 
@@ -1041,7 +1063,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
         ? state.allJobs.filter(j => isArchived(j.id)).length 
         : activeJobs.length;
       const visible = document.querySelectorAll('.card').length;
-      document.getElementById("resultInfo").textContent = `${visible} of ${totalCount} jobs · Latest: ${formatDate(state.latestSeenAt)}`;
+      document.getElementById("resultInfo").textContent = `${visible} of ${totalCount} jobs · ${publicBoard ? 'Checked' : 'Latest'}: ${formatDate(state.latestSeenAt)}`;
     }, 250);
   }
 
@@ -1051,7 +1073,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
     const archived = isArchived(job.id);
     const isViewed = Boolean(state.viewed[job.id]);
     const isLastViewed = state.lastViewedId === job.id;
-    const isNew = job.seen_at === state.latestSeenAt;
+    const isNew = !publicBoard && job.seen_at === state.latestSeenAt;
     const compatData = getJobCompat(job.id);
     const url = jobUrl(job);
     const delay = Math.min(i * 25, 280);
@@ -1072,31 +1094,28 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
     const remote = /\bremote\b/i.test(workType) && !/hybrid|on.?site/i.test(workType);
     return `
       <article class="card ${cc} ${picked ? 'picked-card' : ''} ${ribbonClass}" data-id="${escHtml(job.id)}" data-url="${escHtml(url)}" style="animation-delay:${delay}ms" ${ribbonAttr}>
-        <div class="card-media ${cc}" role="img" aria-label="${escHtml(job.category)} themed illustration">
-          ${isLastViewed ? '<span class="seen-label last">Last seen</span>' : isViewed ? '<span class="seen-label">Viewed</span>' : ''}
-        </div>
         <div class="card-body">
           <div class="card-top-row">
             <div class="card-title-block">
-              <div class="card-kicker"><span class="cat-tag ${cc}">${escHtml(job.category)}</span>${isNew ? '<span class="new-label">New</span>' : ''}</div>
+              <div class="card-kicker"><span class="cat-tag ${cc}">${escHtml(job.category)}</span>${isNew ? '<span class="new-label">New</span>' : ''}${isLastViewed ? '<span class="seen-label last">Last seen</span>' : isViewed ? '<span class="seen-label">Viewed</span>' : ''}</div>
               <div class="job-title">
                 <a href="${escHtml(url)}" target="_blank" rel="noreferrer" data-action="open-link">${escHtml(job.title || 'Untitled')}</a>
               </div>
-              <div class="company-name">${escHtml(job.company || 'Unknown company')}</div>
+              ${job.company && job.company !== 'Unknown' ? '<div class="company-name">' + escHtml(job.company) + '</div>' : ''}
             </div>
             <button class="heart-btn ${picked ? 'picked' : ''}" data-action="pick" aria-label="Pick job">${picked ? '&#9829;' : '&#9825;'}</button>
           </div>
 
           <div class="location-block">
             <div class="location-line"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>${escHtml(job.location || 'Location not specified')}</span></div>
-            <span class="work-badge ${remote ? 'remote' : ''}">${escHtml(workType)}</span>
+            ${job.work_type ? `<span class="work-badge ${remote ? 'remote' : ''}">${escHtml(workType)}</span>` : ''}
           </div>
           <dl class="job-details">
-            <div class="detail salary-detail"><dt>Salary</dt><dd>${escHtml(job.salary || 'Not disclosed')}</dd></div>
-            <div class="detail"><dt>Employment</dt><dd>${escHtml(job.employment_type || 'Not specified')}</dd></div>
+            <div class="detail salary-detail ${job.salary ? "listed" : ""}"><dt>Salary</dt><dd>${escHtml(job.salary || 'Not disclosed')}</dd></div>
+            ${job.employment_type ? `<div class="detail"><dt>Employment</dt><dd>${escHtml(job.employment_type || 'Not specified')}</dd></div>` : ''}
             <div class="detail"><dt>Source</dt><dd>${escHtml(job.source)}</dd></div>
-            <div class="detail"><dt>Added</dt><dd>${escHtml(formatDateShort(job.seen_at) || 'Not specified')}</dd></div>
-            <div class="detail"><dt>Deadline</dt><dd>${escHtml(job.application_deadline || 'Not specified')}</dd></div>
+            <div class="detail"><dt>${publicBoard ? 'Checked' : 'Added'}</dt><dd>${escHtml(formatDateShort(job.seen_at) || 'Not specified')}</dd></div>
+            ${job.application_deadline ? `<div class="detail"><dt>Deadline</dt><dd>${escHtml(job.application_deadline || 'Not specified')}</dd></div>` : ''}
           </dl>
           ${job.is_updated ? `<div class="meta-list"><span class="meta-pill new-badge">Updated · ${escHtml(job.change_summary || 'Listing updated')}</span></div>` : ''}
           <div class="stars-row">
@@ -1139,7 +1158,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
         </div>
 
         <div class="card-footer">
-          <a class="open-btn" href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" data-action="open-link">View Job</a>
+          <a class="open-btn" href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" data-action="open-link">View job &nearr;</a>
           <button class="pick-btn ${picked ? 'active' : ''}" data-action="pick">${picked ? 'Picked' : 'Pick'}</button>
         </div>
       </article>
@@ -1214,7 +1233,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
       card.classList.remove('viewed-card');
       card.classList.add('last-viewed-card');
       card.setAttribute('data-ribbon', 'LAST SEEN');
-      const media = card.querySelector('.card-media');
+      const media = card.querySelector('.card-kicker');
       let label = card.querySelector('.seen-label');
       if (!label && media) {
         label = document.createElement('span');
@@ -1334,7 +1353,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
           const activeJobs = state.allJobs.filter(j => !isArchived(j.id));
           const totalCount = activeJobs.filter(j => isPicked(j.id)).length;
           const visible = document.querySelectorAll('.card').length;
-          document.getElementById("resultInfo").textContent = `${visible} of ${totalCount} jobs · Latest: ${formatDate(state.latestSeenAt)}`;
+          document.getElementById("resultInfo").textContent = `${visible} of ${totalCount} jobs · ${publicBoard ? 'Checked' : 'Latest'}: ${formatDate(state.latestSeenAt)}`;
         }, 250);
       } else {
         updateCardDomInPlace(card, id);
@@ -1382,7 +1401,7 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
           const activeJobs = state.allJobs.filter(j => !isArchived(j.id));
           const totalCount = activeJobs.filter(j => isPicked(j.id)).length;
           const visible = document.querySelectorAll('.card').length;
-          document.getElementById("resultInfo").textContent = `${visible} of ${totalCount} jobs · Latest: ${formatDate(state.latestSeenAt)}`;
+          document.getElementById("resultInfo").textContent = `${visible} of ${totalCount} jobs · ${publicBoard ? 'Checked' : 'Latest'}: ${formatDate(state.latestSeenAt)}`;
         }, 250);
       } else {
         updateCardDomInPlace(card, id);

@@ -1,0 +1,82 @@
+/* Keep the board quiet and give the listing itself the strongest contrast. */
+:root {
+  --void:#f5f7f8; --surface-2:#f0f4f5; --surface-3:#e4ebed;
+  --ink:#192e35; --ink-2:#41575e; --ink-3:#556970;
+  --rim:#dce4e6; --rim-strong:#96adb2;
+  --blue:#10695f; --blue-pale:#0a574f; --blue-dim:#e1f1ed;
+  --glass:#f5f7f8fa; --sidebar-glass:#edf2f3; --r:15px;
+  --star-off:#70838a;
+}
+:root.dark-theme {
+  --void:#141d21; --surface-0:#1d292e; --surface-1:#202e34;
+  --surface-2:#27383e; --surface-3:#304349;
+  --ink:#e6eeee; --ink-2:#c1d0d3; --ink-3:#a6babe;
+  --rim:#35474c; --rim-strong:#657d82;
+  --blue:#88d9c6; --blue-pale:#a0e4d5; --blue-dim:#22443f;
+  --glass:#141d21fa; --sidebar-glass:#192428;
+}
+.dark-theme :is(.brand-mark,.open-btn,.nav-badge,.file-input-label) {color:#102d28}
+.sidebar {overflow-y:auto;scrollbar-width:none}
+.brand {display:grid;grid-template-columns:36px 1fr;gap:1px 10px;align-items:center;padding:0 6px 20px}
+.brand-mark {width:36px;height:36px;grid-row:span 2;margin:0;border-radius:10px;box-shadow:none}
+.brand-label {font-size:.98rem;letter-spacing:-.025em}
+.brand-sub {margin:0}
+.nav-item,.topbar-btn,.pill-select {font-size:.84rem}
+.nav-label,.stat-label {font-size:.78rem}
+.nav-item.active {box-shadow:none;color:var(--blue)}
+.topbar {border-bottom:1px solid var(--rim);box-shadow:none}
+#search {background:var(--surface-0);border-color:var(--rim);border-radius:10px}
+.main {padding-top:26px}
+.page-head {margin-bottom:20px}
+.page-title {font-size:clamp(1.8rem,2.5vw,2.25rem);letter-spacing:-.035em}
+.page-sub {margin-top:6px;color:var(--ink-2)}
+.page-sub a {color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#resultInfo {font-size:.86rem}
+.grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:18px}
+.card,.card:hover {box-shadow:none}
+.card:focus-within {border-color:var(--blue)}
+.card-body {padding:20px 21px 12px;gap:12px}
+.card-kicker {margin-bottom:10px}
+.cat-tag,.new-label,.work-badge,.rating-txt,.compat-label {font-size:.76rem}
+.cat-tag {padding:0;background:none}
+.job-title {font-size:1.19rem;line-height:1.35;letter-spacing:-.018em}
+.company-name {font-size:.95rem;margin-top:4px}
+.location-block {flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.location-line {font-size:.875rem}
+.job-details {display:flex;flex-direction:column;gap:6px;padding:12px 0;margin-top:auto}
+.detail {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:16px}
+.detail dt,.detail dd {margin:0;font-size:.875rem;line-height:1.5}
+.detail dt {font-weight:400}
+.detail dd {text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.detail.salary-detail dd {color:var(--ink-3);font-weight:400}
+.detail.salary-detail.listed dd {color:var(--blue);font-weight:650}
+.action-row {border:0;padding:0;margin-top:0!important}
+.action-btn {font-size:.77rem;padding:6px}
+.card-footer {padding:0 21px 20px}
+.open-btn,.pick-btn {border-radius:9px;font-size:.875rem;min-height:42px;font-weight:600}
+.open-btn {background:var(--blue-dim);color:var(--blue)}
+.open-btn:hover {background:var(--blue);color:var(--surface-0)}
+:focus-visible {outline:3px solid var(--blue);outline-offset:2px}
+@media(min-width:901px) {
+  .topbar {padding-block:15px;gap:10px}
+  .result-bar {padding-bottom:14px}
+}
+@media(max-width:500px) {
+  .card-body {padding:17px 16px 10px}
+  .card-footer {padding:0 16px 16px}
+  .action-row {display:grid;grid-template-columns:40px repeat(3,minmax(0,1fr))}
+  .action-btn {font-size:.75rem;padding:4px}
+  .action-btn:not(.copy-id-btn) svg {display:none}
+  .page-head {margin-bottom:14px}
+}
+@media(prefers-contrast:more) {
+  :root,:root.dark-theme {--rim:var(--ink-3);--rim-strong:var(--ink)}
+}
+.dark-theme .open-btn {color:var(--blue)}
+.dark-theme .open-btn:hover,.dark-theme .modal-confirm,.dark-theme .native-dialog-actions button:last-child {color:var(--void)}
+.public-board :is(#mShowNew,#showNew,.stat-row:has(#newJobs)) {display:none!important}
+.public-board .page-sub a {display:inline-block;margin-left:12px}
+@media(max-width:600px) {
+  .public-board .page-sub a {display:block;margin:5px 0 0}
+  .public-board #mImportNewJob {flex-basis:100%}
+}
