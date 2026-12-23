@@ -1,6 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "functions": {
+    "api/local_boards.py": {
+      "regions": ["sin1"],
+      "includeFiles": "config.yaml",
+      "maxDuration": 55
+    }
+  },
   "cleanUrls": true,
   "headers": [
     {
