@@ -8,6 +8,11 @@ Jobs and the skill roadmap are integrated into `index.html` as one single-page i
 
 ## What It Searches
 
+- SmartRecruiters queries Sri Lanka directly for IFS and Avery Dennison. JobPal.lk uses its vacancy RSS feed and structured job details. ITPro.lk covers seven categories.
+- Working Nomads and Jobspresso provide global feeds. Workable checks configured employers for remote and Sri Lankan listings. Remote listings can have geographic restrictions.
+- These additions need no API keys. Edit `job_sites.remote_job_boards.sources` in `config.yaml` to change feeds and employer identifiers. Source counts precede profile filtering and deduplication.
+- Salary extraction uses published fields and pay text, including LKR and Rs. ranges. Missing amounts stay unknown. Review the linked posting for eligibility and pay terms.
+
 - Broad remote feeds: Remotive, Arbeitnow, RemoteOK, Jobicy, Himalayas, and We Work Remotely RSS
 - Sri Lankan sources: ITPro.lk official category RSS, TopJobs, XpressJobs, and iJobs
 - Public ATS feeds: selected Greenhouse, Lever, and Ashby employers, including AI, data, remote-first, mobility, and automotive companies

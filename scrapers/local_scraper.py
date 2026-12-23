@@ -22,6 +22,7 @@ from typing import Optional
 from urllib.parse import urljoin
 
 import requests
+from utils.salary import advertised_pay
 from bs4 import BeautifulSoup
 
 log = logging.getLogger(__name__)
@@ -123,7 +124,7 @@ class LocalSiteScraper:
                     "company": company,
                     "location": location or "Sri Lanka",
                     "link": link,
-                    "salary": None,
+                    "salary": advertised_pay(row.get_text(" ", strip=True)),
                     "work_type": self._detect_work_type(title + " " + location),
                     "source": "TopJobs LK",
                     "posted": "",
@@ -177,7 +178,7 @@ class LocalSiteScraper:
                     "company": company,
                     "location": location,
                     "link": link,
-                    "salary": salary,
+                    "salary": salary or advertised_pay(card.get_text(" ", strip=True)),
                     "work_type": self._detect_work_type(title + " " + location),
                     "source": "XpressJobs",
                     "posted": "",
@@ -232,7 +233,7 @@ class LocalSiteScraper:
                     "company": company,
                     "location": location,
                     "link": link,
-                    "salary": salary,
+                    "salary": salary or advertised_pay(card.get_text(" ", strip=True)),
                     "work_type": self._detect_work_type(title + " " + location),
                     "source": "iJobs LK",
                     "posted": "",
@@ -283,7 +284,7 @@ class LocalSiteScraper:
                     "company": self.name,
                     "location": "Sri Lanka",
                     "link": link,
-                    "salary": None,
+                    "salary": advertised_pay(card.get_text(" ", strip=True)),
                     "work_type": self._detect_work_type(title),
                     "source": self.name,
                     "posted": "",

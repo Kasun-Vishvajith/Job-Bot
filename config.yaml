@@ -176,6 +176,32 @@ job_sites:
       - "robotics software engineer"
       - "statistical programmer"
     sources:
+      - name: SmartRecruiters Sri Lanka
+        type: smartrecruiters
+        companies: [IFS1, AveryDennison]
+
+      - name: Working Nomads
+        type: workingnomads
+
+      - name: Workable
+        type: workable
+        companies: [huggingface, cloudfactory, supportyourapp, zeptolab]
+
+      - name: JobPal.lk
+        type: rss
+        jobpal_details: true
+        default_location: Unknown
+        employment_type: ""
+        feeds:
+          - "https://jobpal.lk/feed/?post_type=job_listing"
+
+      - name: Jobspresso
+        type: rss
+        work_type: Remote
+        employment_type: ""
+        feeds:
+          - "https://jobspresso.co/feed/?post_type=job_listing"
+
       # --- Free JSON APIs (most reliable) ---
       - name: "Remotive"
         type: "remotive"
@@ -234,6 +260,10 @@ job_sites:
           - "https://itpro.lk/rss/ai-and-data/"
           - "https://itpro.lk/rss/devops-cloud/"
           - "https://itpro.lk/rss/software-engineering/"
+          - "https://itpro.lk/rss/information-technology/"
+          - "https://itpro.lk/rss/quality-assurance/"
+          - "https://itpro.lk/rss/management-business/"
+          - "https://itpro.lk/rss/hardware-networking/"
 
       - name: "HiringCafe"
         type: "hiringcafe"
@@ -298,6 +328,13 @@ job_sites:
           - "perplexity"
           - "replit"
           - "cohere"
+          - "supabase"
+          - "elevenlabs"
+          - "posthog"
+          - "railway"
+          - "langchain"
+          - "Zapier"
+          - "notion"
 
   # ── LinkedIn (f_WT=2 for Remote queries, no filter for SL queries) ──────────
   linkedin:

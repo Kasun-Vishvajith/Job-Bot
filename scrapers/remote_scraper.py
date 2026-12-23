@@ -16,15 +16,17 @@ BUG FIXES applied:
 """
 
 import hashlib
+import json
 import logging
 import time
 import random
 import re
 from datetime import datetime
 from typing import Iterable, Optional
-from urllib.parse import quote, urljoin
+from urllib.parse import quote, urljoin, urlparse
 
 import requests
+from utils.salary import advertised_pay, format_pay_range
 from bs4 import BeautifulSoup
 
 log = logging.getLogger(__name__)
@@ -77,7 +79,13 @@ class RemoteJobBoardScraper:
             source_type = source.get("type", "").lower()
             name = source.get("name", source_type)
             try:
-                if source_type == "remotive":
+                if source_type == "smartrecruiters":
+                    fetched = self._smartrecruiters(source)
+                elif source_type == "workingnomads":
+                    fetched = self._working_nomads(source)
+                elif source_type == "workable":
+                    fetched = self._workable(source)
+                elif source_type == "remotive":
                     fetched = self._scrape_remotive(source)
                 elif source_type == "arbeitnow":
                     fetched = self._scrape_arbeitnow(source)
@@ -120,6 +128,76 @@ class RemoteJobBoardScraper:
         return self._dedupe(jobs)
 
     # ── Remotive ──────────────────────────────────────────────────────────────
+
+    def _smartrecruiters(self, source):
+        jobs = []
+        for company in source["companies"]:
+            base = f"https://api.smartrecruiters.com/v1/companies/{company}/postings"
+            for offset in range(0, self.max_results_per_source, 100):
+                try:
+                    page = self._get_json(f"{base}?country=lk&limit=100&offset={offset}")
+                except Exception as exc:
+                    log.warning("SmartRecruiters %s: %s", company, exc)
+                    break
+                for row in page.get("content", []):
+                    loc = row.get("location") or {}
+                    if loc.get("country", "").lower() != "lk" or not self._matches(row.get("name")):
+                        continue
+                    key = row["id"]
+                    try:
+                        detail = self._get_json(f"{base}/{key}")
+                    except Exception as exc:
+                        log.warning("SmartRecruiters detail %s: %s", key, exc)
+                        detail = {}
+                    sections = detail.get("jobAd", {}).get("sections", {})
+                    description = " ".join(part.get("text") or "" for part in sections.values()
+                                           if isinstance(part, dict))
+                    jobs.append(self._job(
+                        row["name"], row["company"]["name"],
+                        loc.get("fullLocation") or "Sri Lanka",
+                        f"https://jobs.smartrecruiters.com/{company}/{key}", source["name"],
+                        description=description, posted=row.get("releasedDate", ""),
+                        employment_type=(row.get("typeOfEmployment") or {}).get("label", ""),
+                        work_type="Hybrid" if loc.get("hybrid") else "Remote" if loc.get("remote") else "On-site"))
+                    if len(jobs) >= self.max_results_per_source:
+                        return jobs
+                if offset + 100 >= page.get("totalFound", 0):
+                    break
+        return jobs
+
+    def _working_nomads(self, source):
+        jobs = []
+        for row in self._get_json("https://www.workingnomads.com/api/exposed_jobs/"):
+            if not row.get("url") or not self._matches(row.get("title"), row.get("tags"), row.get("description")):
+                continue
+            jobs.append(self._job(
+                row["title"], row.get("company_name"), row.get("location"), row["url"],
+                source["name"], description=row.get("description"), posted=row.get("pub_date") or ""))
+            if len(jobs) >= self.max_results_per_source:
+                break
+        return jobs
+
+    def _workable(self, source):
+        jobs = []
+        for company in source["companies"]:
+            try:
+                data = self._get_json(f"https://apply.workable.com/api/v1/widget/accounts/{company}")
+            except Exception as exc:
+                log.warning("Workable %s: %s", company, exc)
+                continue
+            for row in data.get("jobs", []):
+                location = ", ".join(filter(None, [row.get("city"), row.get("country")]))
+                if not row.get("telecommuting") and "sri lanka" not in location.lower():
+                    continue
+                if not row.get("url") or not self._matches(row.get("title"), row.get("department")):
+                    continue
+                jobs.append(self._job(
+                    row["title"], company, location or "Remote", row["url"], source["name"],
+                    employment_type=row.get("employment_type") or "", posted=row.get("published_on") or "",
+                    work_type="Remote" if row.get("telecommuting") else "On-site"))
+                if len(jobs) >= self.max_results_per_source:
+                    return jobs
+        return jobs
 
     def _scrape_remotive(self, source: dict) -> list[dict]:
         """
@@ -458,6 +536,7 @@ class RemoteJobBoardScraper:
                     source=source["name"],
                     description=description,
                     posted=str(item.get("createdAt") or ""),
+                    salary=format_pay_range(item.get("salaryRange")),
                     employment_type=categories.get("commitment") or "",
                     work_type=self._detect_work_type(location, description),
                 ))
@@ -519,6 +598,22 @@ class RemoteJobBoardScraper:
 
     # ── RSS feeds ────────────────────────────────────────────────────────────
 
+    def _jobpal_details(self, link):
+        if urlparse(link).hostname not in {"jobpal.lk", "www.jobpal.lk"}:
+            return {}
+        try:
+            soup = self._get_soup(link)
+            for script in soup.select('script[type="application/ld+json"]'):
+                try:
+                    data = json.loads(script.get_text())
+                except ValueError:
+                    continue
+                if isinstance(data, dict) and data.get("@type") == "JobPosting":
+                    return data
+        except Exception as exc:
+            log.warning("JobPal details %s: %s", link, exc)
+        return {}
+
     def _scrape_rss(self, source: dict) -> list[dict]:
         """Read official RSS feeds with one request per configured category."""
         jobs = []
@@ -530,7 +625,7 @@ class RemoteJobBoardScraper:
                 continue
             for item in soup.select("item"):
                 title = self._rss_text(item, "title")
-                description = self._rss_text(item, "description")
+                description = self._rss_text(item, "encoded") or self._rss_text(item, "description")
                 categories = " ".join(el.get_text(" ", strip=True) for el in item.select("category"))
                 if not self._matches(title, description, categories):
                     continue
@@ -544,13 +639,36 @@ class RemoteJobBoardScraper:
                     or self._rss_text(item, "creator")
                     or source.get("default_company", source["name"])
                 )
+                link = self._rss_text(item, "link") or self._rss_text(item, "guid")
+                salary = None
+                if source.get("jobpal_details"):
+                    detail = self._jobpal_details(link)
+                    description = detail.get("description") or description
+                    company = (detail.get("hiringOrganization") or {}).get("name") or company
+                    places = detail.get("jobLocation") or {}
+                    place = places[0] if isinstance(places, list) else places
+                    address = place.get("address") or {}
+                    if isinstance(address, dict):
+                        country = address.get("addressCountry")
+                        if isinstance(country, dict):
+                            country = country.get("name")
+                        location = ", ".join(filter(None, [address.get("addressLocality"),
+                            "Sri Lanka" if country == "LK" else country])) or location
+                    pay = detail.get("baseSalary") or {}
+                    if isinstance(pay, dict) and isinstance(pay.get("value"), dict):
+                        value = pay["value"]
+                        salary = format_pay_range(dict(currency=pay.get("currency"), min=value.get("minValue"),
+                                                max=value.get("maxValue"), interval=value.get("unitText")))
+                        if not salary and value.get("value"):
+                            salary = " ".join(str(x) for x in (pay.get("currency"), value["value"],
+                                                               value.get("unitText")) if x)
                 jobs.append(self._job(
                     title=title,
                     company=company,
                     location=location,
-                    link=self._rss_text(item, "link") or self._rss_text(item, "guid"),
+                    link=link,
+                    salary=salary,
                     source=source["name"],
-                    salary=self._extract_salary(f"{title} {description}"),
                     description=description,
                     posted=self._rss_text(item, "pubDate") or self._rss_text(item, "date"),
                     employment_type=source.get("employment_type", "Full-time"),
@@ -776,7 +894,7 @@ class RemoteJobBoardScraper:
             "company": company,
             "location": location,
             "link": link,
-            "salary": str(salary) if salary else None,
+            "salary": str(salary) if salary else advertised_pay(f"{title} {description_text}"),
             "work_type": work_type,
             "employment_type": employment_type,
             "source": source,
@@ -830,14 +948,6 @@ class RemoteJobBoardScraper:
     def _rss_text(self, item, name: str) -> str:
         element = item.find(name)
         return element.get_text(" ", strip=True) if element else ""
-
-    def _extract_salary(self, text: str) -> Optional[str]:
-        match = re.search(
-            r"(?:USD|LKR|EUR|GBP|\$|£|€)\s?[\d,.]+(?:\s*(?:-|–|to)\s*(?:USD|LKR|EUR|GBP|\$|£|€)?\s?[\d,.]+)?(?:\s*(?:/|per)\s*(?:hour|month|year|annum))?",
-            text or "",
-            re.IGNORECASE,
-        )
-        return match.group(0).strip() if match else None
 
     def _make_id(self, title: str, company: str, link: str) -> str:
         raw = f"{title.lower().strip()}-{company.lower().strip()}-{link}"
