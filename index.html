@@ -1108,7 +1108,8 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
     const archived = isArchived(job.id);
     const isViewed = Boolean(state.viewed[job.id]);
     const isLastViewed = state.lastViewedId === job.id;
-    const isNew = !publicBoard && job.seen_at === state.latestSeenAt;
+    // Public feeds provide a refresh time, so "New" means unopened here.
+    const isNew = !isViewed && !isLastViewed && (publicBoard || job.seen_at === state.latestSeenAt);
     const compatData = getJobCompat(job.id);
     const url = jobUrl(job);
     const delay = Math.min(i * 25, 280);
@@ -1123,6 +1124,8 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
     } else if (isViewed) {
       ribbonClass = 'viewed-card';
       ribbonAttr = 'data-ribbon="VIEWED"';
+    } else if (isNew) {
+      ribbonClass = 'new-card';
     }
 
     const workType = job.work_type || 'Work arrangement not specified';
@@ -1266,7 +1269,8 @@ button:active,.open-btn:active { transform:scale(.97); transition-duration:0s; }
       saveChoices();
       updateRecentJob();
       // Update this card's ribbon immediately (no full re-render needed)
-      card.classList.remove('viewed-card');
+      card.classList.remove('viewed-card', 'new-card');
+      card.querySelector('.new-label')?.remove();
       card.classList.add('last-viewed-card');
       card.setAttribute('data-ribbon', 'LAST SEEN');
       const media = card.querySelector('.card-kicker');
